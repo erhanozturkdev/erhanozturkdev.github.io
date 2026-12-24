@@ -1,259 +1,156 @@
 ---
-// Concept A: Cinematic Narrative.
-// One building at night, entered at the foot of a stair and left at the top at dawn.
-import '@fontsource/marcellus/400.css';
-import '@fontsource/alegreya-sans/400.css';
-import '@fontsource/alegreya-sans/500.css';
+// Concept A: Showcase. One project per screen, screenshot first, facts directly beneath it.
+import '@fontsource-variable/newsreader/wght.css';
+import '@fontsource-variable/hanken-grotesk/wght.css';
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import { person, intro, projects, disciplines, milestones } from '../data/content';
-import hero from '../assets/a/hero.webp';
-import hero2 from '../assets/a/hero2.webp';
-import table from '../assets/a/table.webp';
-import pool from '../assets/a/pool.webp';
-import spiral from '../assets/a/spiral.webp';
-import section from '../assets/a/section.webp';
-import horizon from '../assets/a/horizon.webp';
-import d0 from '../assets/a/door-0.webp';
-import d1 from '../assets/a/door-1.webp';
-import d2 from '../assets/a/door-2.webp';
-import d3 from '../assets/a/door-3.webp';
-import d4 from '../assets/a/door-4.webp';
-import d5 from '../assets/a/door-5.webp';
-import d6 from '../assets/a/door-6.webp';
-
-const w = [800, 1200, 1700];
-const shots = [
-  { img: table, cls: 'table', alt: 'A long work table under a single hanging lamp in a dark hall, with a figure standing behind it.' },
-  { img: pool, cls: 'pool', alt: 'A figure at the end of a pier over still water, inside a shaft of light.' },
-  { img: spiral, cls: 'spiral', alt: 'Looking straight up a spiral stair toward a bright round opening.' },
-];
-const doors = [d1, d2, d3, d4, d5, d6];
-// Landing positions measured from the rendered stair (left edge, tread height), in % of the image.
-const landings = [[2.4, 95], [14.2, 83], [32.6, 68.8], [49.8, 56], [68.6, 40.5], [85, 28.5]];
+import SiteNav from '../components/SiteNav.astro';
+import { person, projects, more, expertise, journey, anchor } from '../data/content';
+import studio from '../assets/scenes/studio.webp';
 ---
-<Base concept="a" theme="#060709" title={`${person.first} ${person.last} (Concept A, Cinematic Narrative)`}
-  description="Concept A: a cinematic homepage told as a walk through one building at night.">
-  <header class="top">
-    <a class="name" href="#top">{person.first} {person.last}</a>
-    <nav aria-label="Main">
-      <a href="#work">Work</a><a href="#disciplines">Disciplines</a><a href="#journey">Journey</a><a href="#contact">Contact</a>
-    </nav>
-  </header>
-
+<Base concept="a" title={`${person.name}, ${person.role} (Concept A)`} description={person.summary}>
+  <SiteNav />
   <main id="main">
-    <section class="climb" id="top" aria-label="Introduction">
-      <div class="stage" aria-hidden="true">
-        <Image class="near" src={hero2} alt="" widths={w} sizes="100vw" loading="eager" />
-        <Image class="far" src={hero} alt="" widths={w} sizes="100vw" loading="eager" fetchpriority="high" />
-      </div>
-      <div class="title">
-        <h1>{person.first}<br />{person.last}</h1>
-        <p>Learning, building and competing, on the record.</p>
-      </div>
+    <section class="hero" id="home">
+      <Image class="scene" src={studio} alt="A desk at night: a lamp, a notebook, and WazuhInsight open on the monitor." widths={[900, 1400, 1870]} sizes="(max-width: 820px) 100vw, 80vw" loading="eager" fetchpriority="high" />
       <div class="intro">
-        <p class="lead">{intro.lead}</p>
-        <p>{intro.body}</p>
+        <h1>{person.name}</h1>
+        <p class="role">{person.role}</p>
+        <p class="sum">{person.summary}</p>
+        <p class="act"><a class="btn" href="#projects">View projects</a> <a class="txt" href={person.github}>GitHub profile</a></p>
       </div>
     </section>
 
-    <section class="work" id="work" aria-labelledby="work-h">
-      <h2 class="vh" id="work-h">Work</h2>
+    <section id="projects" aria-labelledby="ph">
+      <div class="head">
+        <h2 id="ph">Projects</h2>
+        <ul class="jump" aria-label="Jump to a project">{projects.map((p) => <li><a href={`#${p.id}`}>{p.name}<span>{p.kind}</span></a></li>)}</ul>
+      </div>
       {projects.map((p, i) => (
-        <article class:list={['shot', shots[i].cls]}>
-          <Image src={shots[i].img} alt={shots[i].alt} widths={w} sizes="100vw" loading="lazy" />
-          <div class="cap">
-            <h3>{p.title}</h3>
-            <p>{p.question}</p>
-            <p>{p.method}</p>
-            <p class="ph">Placeholder project</p>
+        <article class:list={['project', i % 2 && 'flip']} id={p.id}>
+          <figure>
+            <a href={p.repo} tabindex="-1" aria-hidden="true"><Image class="shot" src={p.image} alt="" widths={[700, 1150, 1800]} sizes="(max-width: 820px) 100vw, 66vw" loading={i ? 'lazy' : 'eager'} /></a>
+            <figcaption>{p.caption}</figcaption>
+          </figure>
+          <div class="title">
+            <h3>{p.name}</h3>
+            <p class="kind">{p.kind}</p>
+            <p class="line">{p.line}</p>
+            <dl class="facts">{p.facts.map(([n, l]) => <div><dt>{l}</dt><dd>{n}</dd></div>)}</dl>
+            <p class="act"><a class="btn" href={p.repo}>View on GitHub</a>{p.demo && <a class="txt" href={p.demo[1]}>{p.demo[0]}</a>}</p>
+          </div>
+          <div class="detail">
+            <div><h4>Problem</h4><p>{p.problem}</p></div>
+            <div><h4>Implementation</h4><ul>{p.build.map((b) => <li>{b}</li>)}</ul></div>
+            <div><h4>Technologies</h4><p>{p.stack.join(', ')}</p></div>
           </div>
         </article>
       ))}
-    </section>
-
-    <section class="rooms" id="disciplines" aria-labelledby="rooms-h">
-      <div class="rooms-head">
-        <h2 id="rooms-h">Six rooms, one light</h2>
-        <p>Attention goes to one discipline at a time. Choose a door. <span class="ph">Placeholder disciplines</span></p>
-      </div>
-      <div class="wall" data-on="1">
-        <div class="pan" aria-hidden="true">
-          <Image src={d0} alt="" widths={w} sizes="(max-width: 760px) 260vw, 100vw" loading="lazy" />
-          {doors.map((d, i) => <Image class:list={['lit', i === 0 && 'on']} src={d} alt="" widths={w} sizes="(max-width: 760px) 260vw, 100vw" loading="lazy" />)}
-        </div>
-        <ul>
-          {disciplines.map((d, i) => (
-            <li><button type="button" aria-pressed={i === 0 ? 'true' : 'false'} data-i={i} data-note={d.note}>{d.name}</button></li>
-          ))}
-        </ul>
-      </div>
-      <p class="note" aria-live="polite">{disciplines[0].note}</p>
-    </section>
-
-    <section class="journey" id="journey" aria-labelledby="journey-h">
-      <div class="journey-head">
-        <h2 id="journey-h">The stair so far</h2>
-        <p>Each landing is somewhere the direction became clear. <span class="ph">Placeholder milestones</span></p>
-      </div>
-      <div class="scroller" tabindex="0" role="region" aria-label="Milestones, left to right">
-        <div class="stair">
-          <Image src={section} alt="A long stair seen from the side, with six lit landings rising from left to right." widths={[1200, 2000, 3000]} sizes="(max-width: 1000px) 1200px, 100vw" loading="lazy" />
-          <ol>
-            {milestones.map((m, i) => (
-              <li style={`--x:${landings[i][0]}%;--y:${landings[i][1]}%`}>
-                <span class="year">{m.year}</span>
-                <h3>{m.title}</h3>
-                <p>{m.note}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
+      <div class="more">
+        <h3>More on GitHub</h3>
+        {more.map((m) => (
+          <article id={m.id}><h4><a href={m.repo}>{m.name}</a></h4><p>{m.line}</p><p class="stack">{m.stack.join(', ')}</p></article>
+        ))}
       </div>
     </section>
 
-    <section class="out" id="contact" aria-labelledby="contact-h">
-      <Image src={horizon} alt="The figure at the top of the steps, facing low hills at first light." widths={w} sizes="100vw" loading="lazy" />
-      <div class="cap">
-        <h2 id="contact-h">If any of this overlaps with your work, write to me.</h2>
-        <p><a href={`mailto:${person.email}`}>{person.email}</a> <span class="ph">Placeholder address</span></p>
-        <p><a href={person.github}>{person.githubLabel}</a></p>
-      </div>
+    <section class="expertise" id="expertise" aria-labelledby="eh">
+      <h2 id="eh">Expertise</h2>
+      <ul>
+        {expertise.map((e) => (
+          <li>
+            <h3>{e.area}</h3><p>{e.what}</p><p class="stack">{e.tools.join(', ')}</p>
+            <p class="seen">Used in {e.seen.map((s, n) => <>{n > 0 && ', '}<a href={anchor(s)}>{s}</a></>)}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="about" id="about" aria-labelledby="ah">
+      <h2 id="ah">About</h2>
+      <div><p class="big">{person.about[0]}</p><p>{person.about[1]}</p><p class="ph">{person.aboutPlaceholder}</p></div>
+    </section>
+
+    <section class="journey" id="journey" aria-labelledby="jh">
+      <h2 id="jh">Journey</h2>
+      <ol>{journey.map((j) => <li class:list={[j.placeholder && 'todo']}><p class="date">{j.date}</p><h3>{j.title}</h3><p>{j.note}</p></li>)}</ol>
+    </section>
+
+    <section class="contact" id="contact" aria-labelledby="ch">
+      <h2 id="ch">Contact</h2>
+      <p class="big"><a href={`mailto:${person.email}`}>{person.email}</a></p>
+      <p class="big"><a href={person.github}>{person.githubLabel}</a></p>
+      <p class="ph">Placeholder email address</p>
     </section>
   </main>
 </Base>
 
-<script>
-  const root = document.documentElement;
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  // The climb: cut from the far camera to the near one as the visitor scrolls.
-  const climb = document.querySelector<HTMLElement>('.climb')!;
-  const top = document.querySelector<HTMLElement>('.top')!;
-  let last = scrollY;
-  const update = () => {
-    // The menu leaves while reading down and returns on the way up.
-    if (Math.abs(scrollY - last) > 6) { top.classList.toggle('away', scrollY > last && scrollY > innerHeight * 0.5); last = scrollY; }
-    const p = Math.min(1, Math.max(0, scrollY / (climb.offsetHeight - innerHeight)));
-    climb.style.setProperty('--p', p.toFixed(4));
-    root.classList.toggle('scrolled', scrollY > innerHeight * 0.4);
-  };
-  if (still) climb.classList.add('still');
-  addEventListener('scroll', () => requestAnimationFrame(update), { passive: true });
-  addEventListener('resize', update);
-  update();
-
-  // The rooms: light one door at a time.
-  const wall = document.querySelector<HTMLElement>('.wall')!;
-  const lit = [...wall.querySelectorAll<HTMLElement>('.lit')];
-  const buttons = [...wall.querySelectorAll<HTMLButtonElement>('button')];
-  const note = document.querySelector<HTMLElement>('.note')!;
-  const light = (i: number) => {
-    lit.forEach((el, n) => el.classList.toggle('on', n === i));
-    buttons.forEach((b, n) => b.setAttribute('aria-pressed', String(n === i)));
-    wall.style.setProperty('--door', String(i));
-    note.textContent = buttons[i].dataset.note ?? '';
-  };
-  buttons.forEach((b, i) => {
-    b.addEventListener('click', () => light(i));
-    b.addEventListener('focus', () => light(i));
-    b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') light(i); });
-  });
-</script>
-
 <style>
-  :global(body) { --bg: #060709; --ink: #ebe6dc; --mute: #a9a498; --gold: #c9a25e; --pad: clamp(1.25rem, 4vw, 4rem);
-    background: var(--bg); color: var(--ink); font: 400 clamp(1.125rem, .55vw + .9rem, 1.375rem)/1.5 'Alegreya Sans', 'Gill Sans', sans-serif; }
-  h1, h2, h3 { font-family: Marcellus, 'Times New Roman', serif; line-height: 1.08; letter-spacing: -.01em; }
-  .ph { color: var(--mute); font-size: 1rem; }
-  .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  :global(body) { --pad: clamp(1.25rem, 4.5vw, 5rem); font: 400 clamp(1.0625rem, .2vw + 1rem, 1.1875rem)/1.55 'Hanken Grotesk Variable', 'Helvetica Neue', Arial, sans-serif; }
+  h1, h2, .project h3, .big { font-family: 'Newsreader Variable', Georgia, serif; font-weight: 400; letter-spacing: -.018em; line-height: 1.05; }
+  h2 { font-size: clamp(2.2rem, 3.6vw, 3.6rem); }
+  h4 { font-size: 1rem; font-weight: 600; margin: 0 0 .5rem; color: var(--gold); }
+  .txt, .seen a, .more a, .contact a { text-decoration-color: var(--gold); text-decoration-thickness: 1px; text-underline-offset: .28em; }
+  .txt:hover, .seen a:hover, .more a:hover { color: var(--gold); }
+  .act { display: flex; flex-wrap: wrap; align-items: center; gap: .9rem 1.6rem; }
+  .btn { background: var(--gold); color: var(--black); font-weight: 600; text-decoration: none; padding: .8rem 1.35rem; }
+  .btn:hover { background: var(--white); }
+  .btn:focus-visible { outline-color: var(--white); }
+  .stack { color: var(--soft); }
 
-  .top { position: fixed; inset: 0 0 auto; z-index: 20; display: flex; justify-content: space-between; align-items: baseline; gap: 1.5rem;
-    padding: 1.5rem var(--pad) 3.5rem; pointer-events: none; background: radial-gradient(42% 100% at 100% 0, rgb(6 7 9 / .8), transparent); transition: transform .45s, opacity .45s; }
-  .top.away:not(:focus-within) { transform: translateY(-60%); opacity: 0; }
-  .top a { pointer-events: auto; }
-  .top a { text-decoration: none; display: inline-block; padding: .3rem 0; border-bottom: 1px solid transparent; text-shadow: 0 0 14px rgb(6 7 9 / .8), 0 0 3px rgb(6 7 9 / .6); }
-  .top a:hover { border-color: var(--gold); }
-  .top nav { display: flex; gap: clamp(1rem, 2.4vw, 2.4rem); }
-  .name { font-family: Marcellus, serif; opacity: 0; transition: opacity .5s; }
-  :global(.scrolled) .name, .name:focus { opacity: 1; }
+  .hero { position: relative; height: min(46vw, 100svh - 9rem); min-height: 31rem; overflow: hidden; }
+  .scene { position: absolute; right: 0; top: 0; height: 100%; width: 64vw; object-fit: cover; object-position: 88% 40%; -webkit-mask-image: linear-gradient(90deg, transparent, #000 34%); mask-image: linear-gradient(90deg, transparent, #000 34%); }
+  .intro { position: relative; height: 100%; width: min(33rem, 44vw); margin-left: var(--pad); display: flex; flex-direction: column; justify-content: center; }
+  h1 { font-size: clamp(3rem, 5.6vw, 5.8rem); line-height: .98; }
+  .role { color: var(--gold); font-size: 1.25em; margin-top: 1rem; }
+  .sum { margin: .7rem 0 2rem; font-size: 1.12em; max-width: 27rem; }
 
-  /* The climb */
-  .climb { --p: 0; position: relative; height: 330svh; }
-  .stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
-  .stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 62% 50%; will-change: transform, opacity; }
-  .far { transform-origin: 63% 40%; transform: scale(calc(1 + var(--p) * 1.5)); opacity: clamp(0, calc((.5 - var(--p)) * 22), 1); }
-  .near { transform-origin: 72% 40%; transform: scale(calc(1.0 + var(--p) * .28)); }
-  .still .far, .still .near { transform: none; }
-  .title { position: absolute; top: 0; height: 100svh; left: var(--pad); right: var(--pad); display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: clamp(2.5rem, 8svh, 5.5rem);
-    pointer-events: none; }
-  .title h1 { font-size: clamp(3.6rem, 10.2vw, 10.5rem); line-height: 1; letter-spacing: -.025em; }
-  .title p { margin-top: 1.4rem; max-width: 26ch; color: #d3cdc0; }
-  .intro { position: absolute; bottom: 0; height: 100svh; left: var(--pad); width: min(34rem, 100% - 2 * var(--pad)); display: flex; flex-direction: column; justify-content: center; gap: 1.4rem; }
-  .intro .lead { font-family: Marcellus, serif; font-size: clamp(1.6rem, 2.5vw, 2.5rem); line-height: 1.24; }
-  .intro p:last-child { max-width: 29rem; color: #cdc7ba; }
+  .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1.5rem 4rem; padding: 2.25rem var(--pad) 2rem; border-top: 1px solid var(--rule); }
+  .jump { display: flex; flex-wrap: wrap; gap: 1rem clamp(1.5rem, 3vw, 3.25rem); }
+  .jump a { display: block; text-decoration: none; font-weight: 600; } .jump span { display: block; font-weight: 400; color: var(--soft); }
+  .jump a:hover { color: var(--gold); }
 
-  /* Work: three stills, each cut in over the last */
-  .work { position: relative; }
-  .shot { position: sticky; top: 0; height: 100svh; overflow: hidden; background: var(--bg); }
-  .shot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .shot .cap { position: absolute; display: grid; gap: .8rem; width: min(27rem, 100% - 2 * var(--pad)); }
-  .shot h3 { font-size: clamp(2.3rem, 4.6vw, 4.6rem); margin-bottom: .5rem; }
-  .shot .cap p:not(.ph) { color: #d3cdc0; }
-  .table .cap { left: var(--pad); top: 17svh; }
-  .table img { object-position: 70% 60%; }
-  .pool .cap { right: var(--pad); top: 24svh; }
-  .pool img { object-position: 35% 100%; }
-  .spiral .cap { left: var(--pad); bottom: 9svh; width: min(24rem, 100% - 2 * var(--pad)); }
-  .spiral img { object-position: 50% 30%; }
+  .project { display: grid; grid-template-columns: minmax(0, 1fr) minmax(19rem, 27vw); column-gap: clamp(2rem, 4vw, 4.5rem); padding: 0 var(--pad) clamp(4.5rem, 8vw, 8rem) 0; }
+  .project.flip { grid-template-columns: minmax(19rem, 27vw) minmax(0, 1fr); padding: 0 0 clamp(4.5rem, 8vw, 8rem) var(--pad); }
+  .flip figure { order: 2; }
+  figure { background: var(--gray); padding: clamp(1rem, 2.6vw, 2.8rem) clamp(1rem, 2.6vw, 2.8rem) 0 var(--pad); }
+  .flip figure { padding: clamp(1rem, 2.6vw, 2.8rem) var(--pad) 0 clamp(1rem, 2.6vw, 2.8rem); }
+  .shot { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; }
+  figcaption { padding: .8rem 0 1rem; color: var(--soft); font-size: 1rem; }
+  .title { align-self: center; padding-block: 1.5rem; }
+  .project h3 { font-size: clamp(2.3rem, 3.7vw, 3.9rem); }
+  .kind { color: var(--gold); margin-top: .5rem; }
+  .line { font-size: 1.15em; margin: 1.2rem 0 1.6rem; }
+  .facts { display: flex; gap: 2.4rem; margin-bottom: 1.9rem; }
+  .facts div { display: flex; flex-direction: column-reverse; justify-content: flex-end; } .facts dt { color: var(--soft); font-size: 1rem; line-height: 1.35; max-width: 9rem; } .facts dd { font: 400 2.1rem/1.15 'Newsreader Variable', Georgia, serif; font-variant-numeric: lining-nums; }
+  .detail { order: 3; grid-column: 1 / -1; display: grid; grid-template-columns: 5fr 8fr 4fr; gap: 1.5rem clamp(2rem, 4vw, 4.5rem); padding: 2rem 0 0 var(--pad); }
+  .flip .detail { padding: 2rem var(--pad) 0 0; }
+  .detail li { padding-left: 1.1rem; position: relative; } .detail li + li { margin-top: .45rem; }
+  .detail li::before { content: ''; position: absolute; left: 0; top: .72em; width: .5rem; height: 1px; background: var(--gold); }
 
-  /* Rooms */
-  .rooms { position: relative; z-index: 1; background: var(--bg); padding-top: clamp(6rem, 16svh, 10rem); }
-  .rooms-head, .journey-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem 3rem; padding: 0 var(--pad) clamp(2rem, 5vw, 4rem); }
-  .rooms h2, .journey h2 { font-size: clamp(2.3rem, 4.6vw, 4.6rem); }
-  .rooms-head p, .journey-head p { max-width: 25rem; }
-  .wall { --door: 0; position: relative; }
-  .pan { position: relative; aspect-ratio: 2000 / 960; overflow: hidden; }
-  .pan img { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .lit { opacity: 0; transition: opacity .9s ease; }
-  .lit.on { opacity: 1; }
-  .wall ul { position: absolute; inset: 0 3.6%; display: grid; grid-template-columns: repeat(6, 1fr); }
-  .wall button { width: 100%; height: 100%; display: flex; align-items: end; justify-content: center; padding-bottom: 1.6vw; font-family: Marcellus, serif; font-size: clamp(1.05rem, 1.75vw, 1.9rem); color: #b9b6ae; transition: color .5s; }
-  .wall button[aria-pressed='true'] { color: #fff; }
-  .wall button:focus-visible { outline-offset: -8px; }
-  .note { min-height: 3.6em; padding: clamp(1.5rem, 3vw, 2.5rem) var(--pad) 0; font-size: clamp(1.25rem, 1.9vw, 1.8rem); line-height: 1.35; max-width: 46rem; }
+  .more { margin: 0 var(--pad); border-top: 1px solid var(--rule); padding-top: 1.75rem; display: grid; grid-template-columns: 1fr 2fr 2fr; gap: 1.5rem clamp(2rem, 4vw, 4.5rem); }
+  .more h3 { font-weight: 600; } .more h4 { font-size: 1.25rem; color: inherit; } .more .stack { margin-top: .5rem; }
 
-  /* Journey */
-  .journey { padding-top: clamp(7rem, 20svh, 12rem); }
-  .scroller { overflow-x: auto; scrollbar-color: #4a463d transparent; }
-  .stair { position: relative; min-width: 1200px; padding-bottom: 9.5rem; }
-  .stair img { width: 100%; height: auto; aspect-ratio: 3600 / 1300; }
-  .stair ol { position: absolute; inset: 0 0 9.5rem; }
-  .stair li { position: absolute; left: var(--x); top: var(--y); width: 13.6%; padding-top: 1.1rem; font-size: clamp(1rem, 1.2vw, 1.25rem); line-height: 1.4; }
-  .stair h3 { font-size: 1.35em; margin: .15em 0 .4em; }
-  .stair .year { color: var(--gold); }
-  .stair p { color: #bfb9ad; }
+  .expertise { margin-top: clamp(5rem, 9vw, 9rem); background: var(--gray); padding: clamp(3rem, 6vw, 6rem) var(--pad); }
+  .expertise ul { margin-top: 2.5rem; }
+  .expertise li { display: grid; grid-template-columns: 3fr 5fr 4fr 3fr; gap: .5rem clamp(1.5rem, 3vw, 3.5rem); padding: 1.35rem 0; border-top: 1px solid color-mix(in srgb, var(--white) 22%, var(--gray)); }
+  .expertise h3 { font-size: 1.25rem; font-weight: 600; line-height: 1.3; }
 
-  /* Out */
-  .out { position: relative; min-height: 110svh; margin-top: 4rem; overflow: hidden; }
-  .out > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 80% 100%; }
-  .out .cap { position: relative; padding: clamp(6rem, 18svh, 10rem) var(--pad) 0; display: grid; gap: .5rem; }
-  .out h2 { font-size: clamp(2.3rem, 4.9vw, 5rem); max-width: 17ch; margin-bottom: 1.5rem; }
-  .out a { font-size: clamp(1.2rem, 1.8vw, 1.7rem); text-decoration-color: var(--gold); text-decoration-thickness: 1px; text-underline-offset: .3em; }
-  .out .ph { color: #cfcac0; margin-left: .75rem; }
+  .about, .contact, .journey { padding: clamp(4.5rem, 9vw, 9rem) var(--pad) 0; }
+  .about { display: grid; grid-template-columns: 1fr 2.4fr; gap: 2rem; }
+  .about .big { font-size: clamp(1.6rem, 2.6vw, 2.7rem); line-height: 1.22; margin-bottom: 1.6rem; max-width: 24em; }
+  .about p:not(.big) { max-width: 38rem; } .about .ph { margin-top: 1rem; }
+  .journey ol { display: grid; grid-template-columns: repeat(6, 1fr); margin-top: 2.5rem; }
+  .journey li { border-top: 1px solid var(--gold); padding: 1.1rem 1.5rem 0 0; } .journey li.todo { border-top-style: dashed; } .todo p:last-child { color: var(--gold); }
+  .journey .date { color: var(--soft); } .journey h3 { font-weight: 600; line-height: 1.3; margin: .3rem 0 .5rem; overflow-wrap: anywhere; }
+  .contact { padding-bottom: clamp(5rem, 9vw, 9rem); } .contact .big { font-size: clamp(1.5rem, 3.4vw, 3.4rem); margin-top: 1rem; line-height: 1.25; } .contact h2 { margin-bottom: 2rem; } .contact .ph { margin-top: 1.5rem; }
 
-  @media (max-width: 760px) {
-    .top { padding-block: 1rem 3rem; background: linear-gradient(rgb(6 7 9 / .7), transparent); } .name { display: none; } .top nav { width: 100%; justify-content: space-between; }
-    .stage img { object-position: 66% 50%; }
-    .intro { justify-content: flex-end; padding-bottom: 12svh; text-shadow: 0 0 18px #060709; }
-    .stage::after { content: ''; position: absolute; inset: 40% 0 0; background: linear-gradient(transparent, rgb(6 7 9 / .78)); }
-    .shot img { height: 62%; } .shot .cap { inset: 60svh var(--pad) auto; bottom: auto; width: auto; gap: .5rem; }
-    .shot::after { content: ''; position: absolute; inset: 42svh 0 38svh; background: linear-gradient(transparent, var(--bg)); }
-    .shot .cap { z-index: 1; font-size: 1.0625rem; line-height: 1.4; }
-    .wall { overflow: hidden; }
-    .pan { width: 260vw; transform: translateX(clamp(-160vw, calc(50vw - (11.3vw + var(--door) * 15.48vw) * 2.6), 0vw)); transition: transform .9s cubic-bezier(.3, 0, .2, 1); }
-    .wall ul { position: static; grid-template-columns: 1fr 1fr; padding: 1rem var(--pad) 0; }
-    .wall button { justify-content: flex-start; padding: .6rem 0; font-size: 1.5rem; }
-    .stair li { font-size: 1rem; }
+  @media (max-width: 1100px) { .journey ol { grid-template-columns: repeat(3, 1fr); row-gap: 2.5rem; } .expertise li { grid-template-columns: 2fr 3fr; } }
+  @media (max-width: 820px) {
+    .hero { height: auto; min-height: 0; } .scene { position: static; width: 100%; height: 58vw; -webkit-mask-image: linear-gradient(#000 65%, transparent); mask-image: linear-gradient(#000 65%, transparent); object-position: 88% 30%; }
+    .intro { width: auto; margin: 0; padding: .5rem var(--pad) 3rem; }
+    .project, .project.flip { display: flex; flex-direction: column; padding: 0 0 4rem; } .project figure, .flip figure { order: 0; padding: 1rem 0 0; } figcaption { padding-inline: var(--pad); }
+    .title, .detail, .flip .detail { padding-inline: var(--pad); } .detail, .more, .about, .expertise li { grid-template-columns: 1fr; }
+    .jump { display: grid; grid-template-columns: 1fr 1fr; } .journey ol { grid-template-columns: 1fr; row-gap: 1.75rem; }
   }
 </style>

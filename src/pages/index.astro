@@ -3,19 +3,19 @@
 import '@fontsource-variable/hanken-grotesk/wght.css';
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import a from '../assets/a/hero.webp';
-import b from '../assets/b/arches.webp';
-import c from '../assets/c/mark.webp';
+import a from '../assets/scenes/studio.webp';
+import b from '../assets/projects/monoranger.webp';
+import c from '../assets/scenes/laptop.webp';
 const items = [
-  { k: 'a', img: a, name: 'Cinematic Narrative', idea: 'A walk through one building at night: up the stair, past three rooms, out at dawn.' },
-  { k: 'b', img: b, name: 'Editorial Architecture', idea: 'Letterforms as walls, plaster models on the page, and a book index in place of a skills list.' },
-  { k: 'c', img: c, name: 'Hybrid Identity', idea: 'A plumb line that is the hero image, the layout grid and the axis of every diagram.' },
+  { k: 'a', img: a, name: 'Showcase', idea: 'One project per screen. A large screenshot, with the problem, implementation, technologies and links directly beneath.' },
+  { k: 'b', img: b, name: 'Journal', idea: 'Large type and an index of all six projects in the first screen, then a full article for each of the four main ones.' },
+  { k: 'c', img: c, name: 'Split view', idea: 'Project text on the left; a stage on the right that always shows the matching screenshot.' },
 ];
 ---
-<Base theme="#101010" title="Three homepage concepts" description="Phase 1 design review: three homepage concepts to compare.">
+<Base title="Three portfolio concepts" description="Phase 1 design review: three homepage concepts to compare.">
   <main id="main">
-    <h1>Three homepage concepts</h1>
-    <p class="how">All three use the same content, so the comparison is about design. Projects, disciplines, milestones and the email address are placeholders. A switcher in the corner of each page moves between them.</p>
+    <h1>Three portfolio concepts</h1>
+    <p class="how">All three use the same content, so the comparison is about design. The projects are real and come from the public GitHub repositories. Text in gold marked “Placeholder” is still missing. A switcher in the corner moves between concepts.</p>
     <ul>
       {items.map((i) => (
         <li><a class={i.k} href={`/concept-${i.k}`}>
@@ -27,17 +27,17 @@ const items = [
   </main>
 </Base>
 <style>
-  :global(body) { background: #101010; color: #e6e6e3; font: 400 1.0625rem/1.5 'Hanken Grotesk Variable', system-ui, sans-serif; }
+  :global(body) { font: 400 1.0625rem/1.5 'Hanken Grotesk Variable', system-ui, sans-serif; }
   main { padding: clamp(1.25rem, 3vw, 3rem); }
   h1 { font-size: clamp(1.8rem, 3vw, 2.8rem); font-weight: 500; letter-spacing: -.02em; line-height: 1.1; }
-  .how { max-width: 40rem; margin: .8rem 0 clamp(2rem, 4vw, 3.5rem); color: #b1b1ac; }
-  li a { display: grid; grid-template-columns: 3fr 2fr; column-gap: clamp(1.25rem, 3vw, 3rem); grid-template-rows: auto 1fr; text-decoration: none; border-top: 1px solid #3c3c3a; padding: 1.25rem 0; }
+  .how { max-width: 40rem; margin: .8rem 0 clamp(2rem, 4vw, 3.5rem); color: var(--soft); }
+  li a { display: grid; grid-template-columns: 3fr 2fr; column-gap: clamp(1.25rem, 3vw, 3rem); grid-template-rows: auto 1fr; text-decoration: none; border-top: 1px solid var(--rule); padding: 1.25rem 0; }
   .pic { grid-row: 1 / 3; overflow: hidden; aspect-ratio: 21 / 9; }
-  .b .pic { background: #d7d8d5; }
+  .b img { filter: saturate(.16) sepia(.12); }
   .pic img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s; }
   a:hover .pic img { transform: scale(1.02); }
   h2 { font-size: clamp(1.3rem, 2vw, 1.9rem); font-weight: 500; letter-spacing: -.015em; line-height: 1.2; }
   a:hover h2 { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
-  p { color: #b1b1ac; margin-top: .5rem; max-width: 26rem; }
+  p { color: var(--soft); margin-top: .5rem; max-width: 26rem; }
   @media (max-width: 800px) { li a { display: block; padding-bottom: 2rem; } h2 { margin-top: 1rem; } }
 </style>

@@ -1,226 +1,134 @@
 ---
-// Concept B: Editorial Architecture.
-// Letterforms are the building. One variable typeface supplies every proportion;
-// plaster models stand on the page and cast their shadows across it.
+// Concept B: Journal. Type sets the structure; the project index sits in the first screen.
 import '@fontsource-variable/archivo/wdth.css';
 import '@fontsource-variable/newsreader/wght.css';
 import '@fontsource-variable/newsreader/wght-italic.css';
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import { person, intro, projects, disciplines, milestones, byId } from '../data/content';
-import tower from '../assets/b/tower.webp';
-import theatre from '../assets/b/theatre.webp';
-import arches from '../assets/b/arches.webp';
-import cut from '../assets/b/cut.webp';
-
-const w = [600, 1000, 1600];
-const models = [
-  { img: cut, alt: 'Plaster model: a solid block cut open by a stair, an arch and a sphere.' },
-  { img: arches, alt: 'Plaster model: two arcades, one raised above the other, joined by a long stair.' },
-  { img: theatre, alt: 'Plaster model: an open-air theatre of concentric steps behind a colonnade.' },
-];
-const index = [...disciplines].sort((a, b) => a.name.localeCompare(b.name));
-const worksFor = (id: string) => projects.filter((p) => p.touches.includes(id));
+import SiteNav from '../components/SiteNav.astro';
+import { person, projects, more, expertise, journey, anchor } from '../data/content';
+import laptop from '../assets/scenes/laptop.webp';
+const every = [...projects, ...more];
 ---
-<Base concept="b" theme="#d7d8d5" title={`${person.first} ${person.last} (Concept B, Editorial Architecture)`}
-  description="Concept B: a typographic homepage laid out like an independent architecture journal.">
+<Base concept="b" title={`${person.name}, ${person.role} (Concept B)`} description={person.summary}>
+  <SiteNav />
   <main id="main">
-    <header class="hero" id="top">
-      <nav aria-label="Main">
-        <a href="#work">Work</a><a href="#index">Index</a><a href="#time">Time</a><a href="#write">Write</a>
-        <button type="button" id="tone" aria-pressed="false">Ink version</button>
-      </nav>
-      <h1><span class="first">{person.first}</span> <span class="last">{person.last}</span></h1>
-      <Image class="model" src={tower} alt="Plaster model of a stacked tower, each storey shifted off the one below." widths={w} sizes="(max-width: 760px) 90vw, 48vw" loading="eager" fetchpriority="high" />
-    </header>
-
-    <section class="intro" aria-labelledby="intro-h">
-      <h2 class="vh" id="intro-h">Introduction</h2>
-      <p class="lead">{intro.lead}</p>
-      <p class="body">{intro.body}</p>
+    <section class="hero" id="home">
+      <h1>{person.name}</h1>
+      <div class="intro">
+        <p class="role">{person.role}</p>
+        <p>{person.summary}</p>
+        <p><a href={person.github}>{person.githubLabel}</a></p>
+      </div>
+      <ol class="contents" aria-label="All projects">
+        {every.map((p) => <li><a href={`#${p.id}`}><b set:html={p.name.replace('_', '_<wbr>')} /><span>{p.kind}</span><i>{p.stack.slice(0, 3).join(', ')}</i></a></li>)}
+      </ol>
     </section>
 
-    <section class="work" id="work" aria-labelledby="work-h">
-      <div class="work-head"><h2 id="work-h">Work</h2><p>Three placeholder projects. The plaster models stand in for project imagery.</p></div>
+    <section class="projects" id="projects" aria-labelledby="ph">
+      <h2 class="vh" id="ph">Projects</h2>
       {projects.map((p, i) => (
-        <article class={`spread s${i + 1}`} id={`p-${p.id}`}>
-          <h3>{p.title}</h3>
-          <Image src={models[i].img} alt={models[i].alt} widths={w} sizes="(max-width: 760px) 100vw, 62vw" loading="lazy" />
-          <dl>
-            <dt>Question</dt><dd>{p.question}</dd>
-            <dt>Method</dt><dd>{p.method}</dd>
-            <dt>Filed under</dt><dd>{p.touches.map((t, n) => <>{n > 0 && ', '}<a href={`#i-${t}`}>{byId(t).name}</a></>)}</dd>
-          </dl>
+        <article class={`p${i + 1}`} id={p.id}>
+          <h3>{p.name}</h3>
+          <figure><Image class="shot" src={p.image} alt={p.alt} widths={[700, 1150, 2000]} sizes={i === 0 ? '92vw' : '(max-width: 820px) 100vw, 60vw'} loading={i ? 'lazy' : 'eager'} /><figcaption>{p.caption}</figcaption></figure>
+          <div class="text">
+            <p class="line">{p.line}</p>
+            <dl>
+              <dt>Problem</dt><dd>{p.problem}</dd>
+              <dt>Implementation</dt><dd><ul>{p.build.map((b) => <li>{b}</li>)}</ul></dd>
+              <dt>Technologies</dt><dd>{p.stack.join(', ')}</dd>
+              <dt>Figures</dt><dd>{p.facts.map(([n, l]) => `${n} ${l}`).join('; ')}</dd>
+              <dt>Links</dt><dd class="links"><a href={p.repo}>GitHub repository</a>{p.demo && <a href={p.demo[1]}>{p.demo[0]}</a>}</dd>
+            </dl>
+          </div>
         </article>
       ))}
+      <div class="more">
+        {more.map((m) => (
+          <article id={m.id}><h3>{m.name}</h3><p class="line">{m.line}</p><p class="soft">{m.stack.join(', ')}</p><p class="links"><a href={m.repo}>GitHub repository</a></p></article>
+        ))}
+      </div>
     </section>
 
-    <section class="index" id="index" aria-labelledby="index-h">
-      <h2 id="index-h">Index</h2>
-      <p class="how">Fields of interest, set as the back of a book, because none of them stands alone. Point at an entry to see what it leads to. <i>Entries are placeholders.</i></p>
+    <section class="expertise" id="expertise" aria-labelledby="eh">
+      <h2 id="eh">Expertise</h2>
       <ul>
-        {index.map((d) => (
-          <li id={`i-${d.id}`} data-id={d.id} data-see={d.see.join(' ')}>
-            <h3>{d.name}</h3>
-            <p>{d.note}</p>
-            <ul class="sub">
-              {d.topics.map((t) => <li>{t}</li>)}
-              {worksFor(d.id).map((p) => <li><a href={`#p-${p.id}`}>{p.title}</a></li>)}
-            </ul>
-            <p class="see"><i>see also</i> {d.see.map((s, n) => <>{n > 0 && ', '}<a href={`#i-${s}`}>{byId(s).name}</a></>)}</p>
-          </li>
+        {expertise.map((e) => (
+          <li><h3>{e.area}</h3><p>{e.what}</p><p class="soft">{e.tools.join(', ')}</p>
+            <p class="see"><i>see</i> {e.seen.map((s, n) => <>{n > 0 && ', '}<a href={anchor(s)}>{s}</a></>)}</p></li>
         ))}
       </ul>
     </section>
 
-    <section class="time" id="time" aria-labelledby="time-h">
-      <h2 class="vh" id="time-h">Journey</h2>
-      <p class="how">Read downward. The letters open out as time passes. <i>Milestones are placeholders.</i></p>
-      <ol>
-        {milestones.map((m, i) => (
-          <li style={`--w:${62 + i * 12.6};--i:${i}`}>
-            <span class="year">{m.year}</span>
-            <h3>{m.title}</h3>
-            <p>{m.note}</p>
-          </li>
-        ))}
-      </ol>
+    <section class="about" id="about" aria-labelledby="ah">
+      <Image src={laptop} alt="A laptop on a dark desk with LexiTrack open, beside a notebook and pen." widths={[800, 1615]} sizes="(max-width: 820px) 100vw, 50vw" loading="lazy" />
+      <div><h2 id="ah">About</h2>{person.about.map((t) => <p>{t}</p>)}<p class="ph">{person.aboutPlaceholder}</p></div>
     </section>
 
-    <section class="write" id="write" aria-labelledby="write-h">
-      <h2 id="write-h">Write to me about any of it.</h2>
-      <p class="also"><a href={person.github}>{person.githubLabel}</a><br /><i>The address below is a placeholder.</i></p>
+    <section class="journey" id="journey" aria-labelledby="jh">
+      <h2 id="jh">Journey</h2>
+      <ol>{journey.map((j) => <li><span>{j.date}</span><h3>{j.title}</h3><p class:list={[j.placeholder && 'ph']}>{j.note}</p></li>)}</ol>
+    </section>
+
+    <section class="contact" id="contact" aria-labelledby="ch">
+      <h2 id="ch">Contact</h2>
       <a class="mail" href={`mailto:${person.email}`}>{person.email}</a>
+      <p><a href={person.github}>{person.githubLabel}</a></p><p class="ph">Placeholder email address</p>
     </section>
   </main>
 </Base>
 
-<script>
-  // Paper / ink: the same page on charcoal, for judging the layout in the dark palette.
-  const root = document.documentElement;
-  const tone = document.querySelector<HTMLButtonElement>('#tone')!;
-  const set = (ink: boolean) => {
-    root.classList.toggle('ink', ink);
-    tone.setAttribute('aria-pressed', String(ink));
-    tone.textContent = ink ? 'Paper version' : 'Ink version';
-  };
-  try { set(localStorage.getItem('b-tone') === 'ink'); } catch { /* storage unavailable */ }
-  tone.addEventListener('click', () => {
-    const ink = !root.classList.contains('ink');
-    set(ink);
-    try { localStorage.setItem('b-tone', ink ? 'ink' : 'paper'); } catch { /* storage unavailable */ }
-  });
-
-  // Index: an entry holds its cross-references forward and lets the rest recede.
-  const list = document.querySelector<HTMLElement>('.index > ul')!;
-  const entries = [...list.querySelectorAll<HTMLElement>(':scope > li')];
-  const trace = (el: HTMLElement | null) => {
-    list.classList.toggle('tracing', !!el);
-    const see = el?.dataset.see?.split(' ') ?? [];
-    entries.forEach((e) => e.classList.toggle('held', e === el || see.includes(e.dataset.id!)));
-  };
-  entries.forEach((e) => {
-    e.addEventListener('pointerenter', (ev) => { if (ev.pointerType === 'mouse') trace(e); });
-    e.addEventListener('focusin', () => trace(e));
-  });
-  list.addEventListener('pointerleave', () => trace(null));
-  list.addEventListener('focusout', (e) => { if (!list.contains(e.relatedTarget as Node)) trace(null); });
-</script>
-
 <style>
-  :global(:root) { --bg: #d7d8d5; --ink: #191918; --mute: #51514d; --gold: #6d5114; --rule: #191918; }
-  :global(:root.ink) { --bg: #171716; --ink: #dcdcd7; --mute: #a3a29b; --gold: #c4a261; --rule: #6b6a64; }
-  :global(body) { --g: clamp(1rem, 2.2vw, 2.4rem); background: var(--bg); color: var(--ink); font: 400 clamp(1.0625rem, .35vw + .95rem, 1.3125rem)/1.5 'Newsreader Variable', Georgia, serif; transition: background .4s, color .4s; }
-  h1, h2, h3, nav, .year, .mail, dt { font-family: 'Archivo Variable', 'Helvetica Neue', Arial, sans-serif; }
-  a { text-decoration-thickness: 1px; text-underline-offset: .2em; }
-  a:hover { color: var(--gold); }
+  :global(body) { --pad: clamp(1.25rem, 2.6vw, 3rem); --g: clamp(1.25rem, 2.4vw, 2.6rem); font: 400 clamp(1.125rem, .3vw + 1rem, 1.3125rem)/1.45 'Newsreader Variable', Georgia, serif; }
+  :global(header.site), h1, h2, h3, dt, .role, .contents, .journey span, .mail { font-family: 'Archivo Variable', 'Helvetica Neue', Arial, sans-serif; }
   .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  main > * { padding-inline: var(--g); }
+  a { text-decoration-color: var(--gold); text-decoration-thickness: 1px; text-underline-offset: .2em; } a:hover { color: var(--gold); }
+  .soft { color: var(--soft); }
+  h2 { font-size: clamp(2.2rem, 4.4vw, 4.6rem); font-stretch: 125%; font-weight: 330; letter-spacing: -.035em; line-height: 1; }
 
-  /* Hero */
-  .hero { position: relative; min-height: min(100svh, 66vw); overflow: hidden; display: flex; flex-direction: column; }
-  nav { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--g); padding-top: 1.25rem; font-size: 1rem; font-weight: 500; position: relative; z-index: 3; }
-  nav a { text-decoration: none; padding: .35rem 0; }
-  nav a:first-child { grid-column: 6; } nav a:nth-child(2) { grid-column: 7; } nav a:nth-child(3) { grid-column: 8; } nav a:nth-child(4) { grid-column: 9; }
-  nav button { grid-column: 11 / 13; justify-self: end; white-space: nowrap; border-bottom: 1px solid; padding: .35rem 0; }
-  h1 { margin-top: auto; line-height: .74; padding-bottom: 1.6vw; }
-  h1 span { display: block; white-space: nowrap; }
-  .first { font-size: 15.4vw; font-stretch: 125%; font-weight: 330; letter-spacing: -.045em; margin-left: 40.6vw; }
-  .last { font-size: 33.5vw; font-stretch: 62%; font-weight: 640; letter-spacing: -.03em; text-align: right; margin-top: 7.4vw; }
-  .model { position: absolute; left: -2.5vw; bottom: -5.5vw; width: 53vw; height: auto; z-index: 2; pointer-events: none; }
+  .hero { display: grid; grid-template-columns: 4fr 8fr; column-gap: var(--g); padding: clamp(1.5rem, 2.4vw, 2.6rem) var(--pad) clamp(3rem, 5vw, 5rem); }
+  h1 { grid-column: 1 / -1; font-size: clamp(3.4rem, 15.6vw, 19rem); font-stretch: 100%; font-weight: 640; letter-spacing: -.03em; line-height: .95; white-space: nowrap; margin-left: -.03em; padding-bottom: .1em; }
+  .role { font-weight: 600; color: var(--gold); font-size: 1.0625rem; } .intro p + p { margin-top: .6rem; } .intro { max-width: 25rem; }
+  .contents a { display: grid; grid-template-columns: 4fr 4fr 5fr; column-gap: var(--g); align-items: baseline; padding: .62rem 0; border-top: 1px solid var(--rule); text-decoration: none; font-size: 1.0625rem; }
+  .contents li:last-child a { border-bottom: 1px solid var(--rule); }
+  .contents b { font-size: 1.3em; font-weight: 560; letter-spacing: -.015em; line-height: 1.2; overflow-wrap: anywhere; } .contents span, .contents i { color: var(--soft); font-style: normal; }
+  .contents a:hover b { color: var(--gold); }
 
-  /* Introduction */
-  .intro { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--g); padding-block: clamp(5rem, 13vw, 13rem) clamp(5rem, 12vw, 12rem); align-items: end; }
-  .lead { grid-column: 2 / 9; font-size: clamp(1.8rem, 3.7vw, 4.1rem); line-height: 1.12; letter-spacing: -.015em; font-weight: 350; }
-  .intro .body { grid-column: 10 / 13; color: var(--mute); }
+  .projects > article { padding: 0 var(--pad) clamp(5rem, 9vw, 9rem); }
+  .projects > article h3 { letter-spacing: -.035em; line-height: .9; position: relative; }
+  .shot { width: 100%; height: auto; } figure { background: var(--gray); } figcaption { padding: .7rem 1rem .8rem; color: var(--soft); font-size: 1.0625rem; font-style: italic; }
+  .line { font-size: 1.45em; line-height: 1.22; letter-spacing: -.01em; margin-bottom: 1.6rem; text-wrap: balance; }
+  dl { display: grid; grid-template-columns: 8.5rem 1fr; } dt, dd { padding: .7rem 0 .8rem; border-top: 1px solid var(--rule); } dt { font-size: 1rem; font-weight: 560; color: var(--gold); line-height: 1.8; }
+  dd li + li { margin-top: .4rem; } .links { display: flex; flex-wrap: wrap; gap: .3rem 1.75rem; }
 
-  /* Work */
-  .work-head { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--g); align-items: end; border-bottom: 1px solid var(--rule); padding-bottom: 1rem; }
-  .work-head h2, .index > h2 { font-size: clamp(2.2rem, 4.2vw, 4.4rem); font-stretch: 125%; font-weight: 330; letter-spacing: -.04em; line-height: 1; }
-  .work-head h2 { grid-column: 1 / 7; }
-  .work-head p { grid-column: 10 / 13; color: var(--mute); }
-  .spread { position: relative; display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--g); padding-top: clamp(3rem, 6vw, 6.5rem); }
-  .spread h3 { line-height: .84; letter-spacing: -.035em; text-wrap: balance; grid-row: 1; position: relative; z-index: 2; }
-  .spread img { width: 100%; height: auto; grid-row: 1; pointer-events: none; position: relative; z-index: 1; }
-  dl { position: relative; z-index: 2; display: grid; gap: .1rem; align-content: start; }
-  dt { font-size: 1rem; font-weight: 600; } dd { margin-bottom: 1.1rem; }
+  .p1 h3 { font-size: 12.6vw; font-stretch: 100%; font-weight: 600; margin-bottom: -.135em; z-index: 1; pointer-events: none; }
+  .p1 figure { margin-right: calc(var(--pad) * -1); } .p1 .shot { aspect-ratio: 2 / 1; object-fit: cover; object-position: top; }
+  .p1 .text { display: grid; grid-template-columns: 4fr 8fr; column-gap: var(--g); margin-top: 2.2rem; }
+  .p2, .p3 { display: grid; column-gap: calc(var(--g) * 1.6); align-items: start; }
+  .p2 { grid-template-columns: 7fr 5fr; } .p2 h3 { grid-column: 1 / -1; font-size: 11vw; font-stretch: 62%; font-weight: 700; margin-bottom: 2rem; }
+  .p3 { grid-template-columns: 5fr 7fr; } .p3 h3 { grid-column: 1 / -1; text-align: right; font-size: 10.4vw; font-stretch: 125%; font-weight: 300; margin-bottom: 2rem; } .p3 figure { order: 2; }
+  .p4 { display: grid; grid-template-columns: 1fr 1fr; column-gap: calc(var(--g) * 1.6); align-items: end; } .p4 h3 { grid-column: 1 / -1; grid-row: 1; font-size: 11.4vw; font-stretch: 84%; font-weight: 500; margin-bottom: 2rem; }
+  .more { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem calc(var(--g) * 1.6); margin: 0 var(--pad); padding-top: 1.5rem; border-top: 1px solid var(--rule); }
+  .more h3 { font-size: clamp(1.6rem, 2.6vw, 2.6rem); font-weight: 560; letter-spacing: -.025em; margin-bottom: .8rem; overflow-wrap: anywhere; } .more .line { font-size: 1.15em; margin-bottom: .6rem; } .more .links { margin-top: .6rem; }
 
-  .s1 h3 { grid-column: 1 / 7; font-size: 10.6vw; font-stretch: 62%; font-weight: 720; align-self: start; }
-  .s1 img { grid-column: 5 / 13; grid-row: 1 / 3; margin-top: 2vw; }
-  .s1 dl { grid-column: 1 / 5; grid-row: 2; padding-top: 3.5vw; }
+  .expertise { margin-top: clamp(5rem, 10vw, 10rem); padding: clamp(3rem, 5.5vw, 5.5rem) var(--pad); background: var(--gray); display: grid; grid-template-columns: 4fr 8fr; column-gap: var(--g); }
+  .expertise ul { columns: 2; column-gap: calc(var(--g) * 1.6); } .expertise li { break-inside: avoid; padding-bottom: 2.2rem; } .expertise h3 { font-size: 1.35rem; font-weight: 560; margin-bottom: .35rem; } .see { margin-top: .3rem; } .see i { color: var(--gold); }
 
-  .s2 h3 { grid-column: 1 / 13; font-size: 6.9vw; font-stretch: 125%; font-weight: 300; line-height: .98; }
-  .s2 img { grid-column: 1 / 10; grid-row: 2; margin: -4vw 0 0 -3vw; width: calc(100% + 3vw); }
-  .s2 dl { grid-column: 10 / 13; grid-row: 2; align-self: center; }
+  .about { display: grid; grid-template-columns: 1fr 1fr; align-items: stretch; } .about img { width: 100%; height: 100%; min-height: 34vw; object-fit: cover; object-position: 40% 50%; }
+  .about div { padding: clamp(3rem, 6vw, 6.5rem) var(--pad) clamp(3rem, 6vw, 6.5rem) calc(var(--g) * 1.6); max-width: 46rem; align-self: center; } .about h2 { margin-bottom: 1.8rem; } .about p + p { margin-top: 1rem; }
 
-  .s3 { align-items: end; }
-  .s3 h3 { grid-column: 7 / 13; font-size: 9.4vw; font-stretch: 88%; font-weight: 560; align-self: start; }
-  .s3 img { grid-column: 1 / 11; margin-top: 13vw; }
-  .s3 dl { grid-column: 10 / 13; grid-row: 1; padding-bottom: 2vw; }
+  .journey { padding: clamp(4.5rem, 8vw, 8rem) var(--pad) 0; } .journey ol { margin-top: 2rem; }
+  .journey li { display: grid; grid-template-columns: 2fr 6fr 4fr; column-gap: var(--g); align-items: baseline; padding: .9rem 0 1rem; border-top: 1px solid var(--rule); } .journey span { color: var(--soft); font-size: 1.0625rem; } .journey h3 { font-size: clamp(1.35rem, 2.1vw, 2.1rem); font-weight: 500; letter-spacing: -.02em; line-height: 1.15; overflow-wrap: anywhere; }
 
-  /* Index */
-  .index { margin-top: clamp(6rem, 13vw, 13rem); display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--g); }
-  .index > h2 { grid-column: 1 / 5; }
-  .how { color: var(--mute); }
-  .index .how { grid-column: 1 / 4; margin-top: 1.5rem; }
-  .index > ul { grid-column: 5 / 13; grid-row: 1 / 4; columns: 2; column-gap: calc(var(--g) * 2); }
-  .index > ul > li { break-inside: avoid; padding-bottom: 2.6rem; scroll-margin-top: 4rem; transition: opacity .3s; }
-  .index h3 { font: 500 clamp(1.7rem, 2.5vw, 2.6rem)/1.1 'Newsreader Variable', Georgia, serif; letter-spacing: -.01em; margin-bottom: .35rem; }
-  .sub { padding: .5rem 0 .5rem 1.6rem; }
-  .sub li { text-indent: -.8rem; padding-left: .8rem; }
-  .see { color: var(--gold); }
-  .tracing > li:not(.held) { opacity: .45; }
+  .contact { padding: clamp(5rem, 10vw, 10rem) var(--pad) 5rem; } .mail { display: block; font-size: 10.4vw; font-stretch: 74%; font-weight: 600; letter-spacing: -.035em; line-height: 1.2; text-decoration: none; white-space: nowrap; margin: 1rem 0 1.2rem -.03em; }
 
-  /* Time */
-  .time { margin-top: clamp(5rem, 10vw, 10rem); }
-  .time .how { max-width: 21rem; margin-left: auto; margin-bottom: 2.5rem; }
-  .time li { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--g); align-items: baseline; border-top: 1px solid var(--rule); padding: .9rem 0 1.3rem; }
-  .year { font-weight: 500; font-variant-numeric: tabular-nums; }
-  .time h3 { grid-column: 2 / 10; font-size: clamp(2rem, 5.6vw, 6.2rem); line-height: 1; letter-spacing: -.035em; font-stretch: calc(var(--w) * 1%); font-weight: calc(700 - var(--i) * 76); white-space: nowrap; }
-  .time li p { grid-column: 10 / 13; }
-
-  /* Write */
-  .write { margin-top: clamp(6rem, 13vw, 13rem); display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--g); padding-bottom: 4.5rem; overflow: hidden; }
-  .write h2 { grid-column: 1 / 7; font-size: clamp(2.2rem, 4.2vw, 4.4rem); font-stretch: 125%; font-weight: 330; letter-spacing: -.04em; line-height: 1.02; }
-  .also { grid-column: 9 / 13; align-self: end; }
-  .also i { color: var(--mute); }
-  .mail { grid-column: 1 / 13; font-size: 16.1vw; line-height: 1.12; font-stretch: 62%; font-weight: 640; letter-spacing: -.04em; text-decoration: none; white-space: nowrap; margin-top: 3vw; }
-
-  @media (max-width: 760px) {
-    nav { display: flex; justify-content: space-between; gap: .75rem; }
-    .hero { min-height: 92svh; }
-    h1 { margin-top: 13vw; padding-bottom: 0; }
-    .first { font-size: 27vw; margin-left: 0; } .last { font-size: 38.6vw; text-align: left; margin-top: 13vw; line-height: .8; }
-    .model { width: 122vw; left: -4vw; bottom: -10vw; }
-    .hero { padding-bottom: 96vw; }
-    .lead, .intro .body, .work-head h2, .work-head p { grid-column: 1 / 13; } .intro { row-gap: 2rem; } .work-head { row-gap: .75rem; }
-    .spread { display: flex; flex-direction: column; gap: 1.5rem; }
-    .spread h3 { font-size: 17vw; } .s2 h3 { font-size: 11.5vw; } .s3 h3 { font-size: 13.5vw; }
-    .spread img { margin: 0; width: 100%; }
-    .index { display: block; } .index > ul { columns: 1; margin-top: 2.5rem; }
-    .time .how { margin-left: 0; }
-    .time li { display: block; } .time h3 { font-size: 9.4vw; margin: .3rem 0 .5rem; white-space: normal; }
-    .mail { font-size: 15.2vw; }
-    .write { row-gap: 1.5rem; } .write h2, .also { grid-column: 1 / 13; }
+  @media (max-width: 820px) {
+    .hero, .p1 .text, .expertise, .about, .more { grid-template-columns: 1fr; row-gap: 2rem; } h1 { font-size: 21.4vw; font-stretch: 62%; }
+    .contents a { grid-template-columns: 1fr 1fr; } .contents i { display: none; }
+    .p2, .p3, .p4 { display: flex; flex-direction: column; align-items: stretch; gap: 1.5rem; } .p2 h3, .p3 h3, .p4 h3 { margin-bottom: 0; order: -1; } .p3 h3 { text-align: left; font-size: 13vw; } .p2 h3 { font-size: 17vw; } .p1 h3 { font-size: 14.4vw; } .p4 h3 { font-size: 15vw; } .p3 figure { order: 0; }
+    .p1 .shot { aspect-ratio: 16 / 10; } figure, .p1 figure { margin-inline: calc(var(--pad) * -1); }
+    dl { display: block; } dt { padding-bottom: 0; } dd { border: 0; padding-top: .1rem; }
+    .expertise ul { columns: 1; } .about div { padding-left: var(--pad); padding-top: 0; } .journey li { display: block; }
+    .mail { font-size: 11vw; }
   }
 </style>
