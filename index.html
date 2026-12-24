@@ -78,7 +78,7 @@ footer p a{color:#fff;font-weight:600}
 <section>
  <h1 class="pad">I’m Erhan Ozturk. I study computer engineering at Marmara University, and I learn new fields by building something in them.</h1>
  <div class="now pad">
-  <div><h3>What I’m doing now</h3><p>Working on LexiTrack, my vocabulary app. The latest addition is German.</p></div>
+  <div><h3>What I build</h3><p>Software for the desktop, the browser and the phone, mostly in Python.</p></div>
   <div><h3>How I work</h3><p>I like trying things I haven’t done before. Once I start on one, I aim to get properly good at it.</p></div>
   <div><h3>Write to me</h3><p>About a job, a project or an idea.<br><a href="mailto:erhanozturk2018@gmail.com">erhanozturk2018@gmail.com</a></p></div>
  </div>
@@ -89,11 +89,11 @@ footer p a{color:#fff;font-weight:600}
   <p class="lead">I built a dashboard that shows security alerts as they happen, and lets the security server be set up from the browser.</p>
   <dl>
    <div><dt>A bug worth finding</dt><dd>Changes were saved but never took effect. The server doesn’t reload its settings on its own, so I added an automatic restart and tests that check it after every change.</dd></div>
-   <div><dt>Less access, less risk</dt><dd>I moved most of the work from remote commands to the server’s own API. What was left can only do a few fixed jobs, so a stolen key can’t do much.</dd></div>
+   <div><dt>Less access, less risk</dt><dd>I moved most of the work from remote commands to the server’s own API. The few remote commands that remain can only do fixed jobs, so a stolen key can’t do much.</dd></div>
    <div><dt>Answers from documents</dt><dd>I added an optional assistant that answers questions from the documents you give it.</dd></div>
   </dl>
-  <p class="since">The internship ended in September. I’ve kept developing the dashboard since, and recently redesigned all of it.</p>
-  <a href="#projects" data-go="wazuh">See the dashboard today</a>
+  <p class="since">After the internship I carried on with the dashboard: I developed it further and redesigned all of it.</p>
+  <a href="#projects" data-go="wazuh">See the dashboard</a>
  </div>
 </section>
 <section id="projects">
@@ -123,7 +123,7 @@ footer p a{color:#fff;font-weight:600}
 const P={
  lexitrack:{n:'LexiTrack',c:'#ff4f1f',on:'#000',u:'lexitrack',w:'Teaches the words you don’t know yet and asks again before you forget them.',d:['Works out when you are likely to forget each word','Reads word lists from PDF and JSON files','Lets you review on your phone through Telegram'],t:'Python, PySide6 and SQLite'},
  voxnote:{n:'VoxNote',c:'#b5122b',on:'#fff',u:'voxnote',top:'-11%',w:'Turns speech into text on your own computer, even offline.',d:['Follows along when you switch languages mid-recording','Recovers the transcript after a crash','Saves as Word, PDF, Markdown, text or JSON'],t:'Python, PySide6 and Whisper'},
- wazuh:{n:'Wazuh Insight',c:'#ffc72c',on:'#000',u:'wazuhinsight',w:'Shows alerts from a Wazuh security server as they arrive.',d:['Started during my internship at ENKA. I’ve kept developing it since, including a full redesign','Changes the server’s rules, agents and settings from the browser','Backs up the main configuration before every change'],t:'Python, FastAPI and the Wazuh API'}};
+ wazuh:{n:'Wazuh Insight',c:'#ffc72c',on:'#000',u:'wazuhinsight',w:'Shows alerts from a Wazuh security server as they arrive.',d:['Started during my internship at ENKA, then developed further and fully redesigned','Changes the server’s rules, agents and settings from the browser','Backs up the main configuration before every change'],t:'Python, FastAPI and the Wazuh API'}};
 const q=s=>document.querySelector(s),all=[...document.querySelectorAll('[data-p]')];
 function show(k){const p=P[k],f=q('.field'),i=q('.view img');
  f.style.setProperty('--c',p.c);f.style.setProperty('--on',p.on);
