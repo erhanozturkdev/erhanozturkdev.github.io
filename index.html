@@ -44,6 +44,7 @@ h2 a[aria-pressed=true]{text-decoration-thickness:.1em;text-decoration-color:var
 dl{margin:clamp(32px,5vh,56px) 0 28px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,44px)}
 dt{font-weight:700;font-size:19px;letter-spacing:-.01em;margin-bottom:6px}
 dd{margin:0;color:#c4c4c4}
+.since{margin:0 0 14px;max-width:60ch}
 .did>a{font-weight:600}
 .more{padding-block:clamp(40px,7vh,72px)}
 .more h3{margin:0 0 14px;font-size:21px;letter-spacing:-.015em}
@@ -91,7 +92,8 @@ footer p a{color:#fff;font-weight:600}
    <div><dt>Less access, less risk</dt><dd>I moved most of the work from remote commands to the server’s own API. What was left can only do a few fixed jobs, so a stolen key can’t do much.</dd></div>
    <div><dt>Answers from documents</dt><dd>I added an optional assistant that answers questions from the documents you give it.</dd></div>
   </dl>
-  <a href="#projects" data-go="wazuh">See the dashboard</a>
+  <p class="since">The internship ended in September. I’ve kept developing the dashboard since, and recently redesigned all of it.</p>
+  <a href="#projects" data-go="wazuh">See the dashboard today</a>
  </div>
 </section>
 <section id="projects">
@@ -121,7 +123,7 @@ footer p a{color:#fff;font-weight:600}
 const P={
  lexitrack:{n:'LexiTrack',c:'#ff4f1f',on:'#000',u:'lexitrack',w:'Teaches the words you don’t know yet and asks again before you forget them.',d:['Works out when you are likely to forget each word','Reads word lists from PDF and JSON files','Lets you review on your phone through Telegram'],t:'Python, PySide6 and SQLite'},
  voxnote:{n:'VoxNote',c:'#b5122b',on:'#fff',u:'voxnote',top:'-11%',w:'Turns speech into text on your own computer, even offline.',d:['Follows along when you switch languages mid-recording','Recovers the transcript after a crash','Saves as Word, PDF, Markdown, text or JSON'],t:'Python, PySide6 and Whisper'},
- wazuh:{n:'Wazuh Insight',c:'#ffc72c',on:'#000',u:'wazuhinsight',w:'Shows alerts from a Wazuh security server as they arrive.',d:['Built during my internship at ENKA','Changes the server’s rules, agents and settings from the browser','Backs up the main configuration before every change'],t:'Python, FastAPI and the Wazuh API'}};
+ wazuh:{n:'Wazuh Insight',c:'#ffc72c',on:'#000',u:'wazuhinsight',w:'Shows alerts from a Wazuh security server as they arrive.',d:['Started during my internship at ENKA. I’ve kept developing it since, including a full redesign','Changes the server’s rules, agents and settings from the browser','Backs up the main configuration before every change'],t:'Python, FastAPI and the Wazuh API'}};
 const q=s=>document.querySelector(s),all=[...document.querySelectorAll('[data-p]')];
 function show(k){const p=P[k],f=q('.field'),i=q('.view img');
  f.style.setProperty('--c',p.c);f.style.setProperty('--on',p.on);
