@@ -1,0 +1,229 @@
+---
+// Concept C: Hybrid Identity.
+// A plumb line sets one true vertical. It is the image in the hero, the grid of the
+// page, the axis of both diagrams, and it comes to rest over its mark at the end.
+import '@fontsource-variable/bodoni-moda/opsz.css';
+import '@fontsource-variable/hanken-grotesk/wght.css';
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { person, intro, projects, disciplines, milestones } from '../data/content';
+import wall from '../assets/c/wall.webp';
+import bob from '../assets/c/bob.webp';
+import learn from '../assets/c/learn.webp';
+import compete from '../assets/c/compete.webp';
+import experiment from '../assets/c/experiment.webp';
+import mark from '../assets/c/mark.webp';
+
+const w = [700, 1100, 1800];
+const plates = [
+  { img: learn, cls: 'left', alt: 'Brass dividers standing on a closed book beside a stack of worn volumes, lit from the left.' },
+  { img: experiment, cls: 'wide', alt: 'Galileo’s inclined plane: brass balls at 1, 4, 9 and 16 units, showing constant acceleration.' },
+  { img: compete, cls: 'right', alt: 'A chess endgame: king and pawn against king and rook.' },
+];
+const order = [projects[2], projects[1], projects[0]];
+---
+<Base concept="c" theme="#0b0a09" title={`${person.first} ${person.last} (Concept C, Hybrid Identity)`}
+  description="Concept C: a hybrid of cinematic still life and editorial structure, built on a plumb line.">
+  <div class="wall" aria-hidden="true"><Image src={wall} alt="" widths={w} sizes="100vw" loading="eager" /></div>
+  <header class="top">
+    <a href="#top">{person.first} {person.last}</a>
+    <nav aria-label="Main"><a href="#work">Work</a><a href="#fields">Fields</a><a href="#line">Journey</a><a href="#contact">Contact</a></nav>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top" data-light="1">
+      <div class="plumb behind" aria-hidden="true">
+        <Image class="shade" src={bob} alt="" widths={[300]} sizes="300px" loading="eager" />
+      </div>
+      <div class="plumb" aria-hidden="true">
+        <Image src={bob} alt="" widths={[400, 765]} sizes="40svh" loading="eager" fetchpriority="high" />
+      </div>
+      <h1><span>{person.first}</span> <span>{person.last}</span></h1>
+    </section>
+
+    <div class="body">
+      <section class="intro" data-light=".34" aria-labelledby="intro-h">
+        <h2 class="vh" id="intro-h">Introduction</h2>
+        <p class="lead">{intro.lead}</p>
+        <p class="more">{intro.body}</p>
+      </section>
+
+      <section class="work" id="work" data-light=".08" aria-labelledby="work-h">
+        <h2 id="work-h">Work</h2>
+        <p class="hint">Three placeholder projects: the still lifes stand for studying, testing and competing.</p>
+        {order.map((p, i) => (
+          <article class:list={['plate', plates[i].cls]}>
+            <Image src={plates[i].img} alt={plates[i].alt} widths={w} sizes={plates[i].cls === 'wide' ? '100vw' : '(max-width: 760px) 100vw, 58vw'} loading="lazy" />
+            <div class="cap">
+              <h3>{p.title}</h3>
+              <p>{p.question}</p>
+              <p>{p.method}</p>
+            </div>
+          </article>
+        ))}
+      </section>
+
+      <section class="fields" id="fields" data-light=".38" aria-labelledby="fields-h">
+        <h2 id="fields-h">Fields</h2>
+        <p class="hint">Placed by where the work happens: further left is in the head, further right is in the hands. Placeholder fields.</p>
+        <ul>
+          {disciplines.map((d) => (
+            <li class={d.lean < 0 ? 'head' : 'hand'} style={`--lean:${d.lean}`}>
+              <h3>{d.name}</h3>
+              <p>{d.note}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="line" id="line" data-light=".22" aria-labelledby="line-h">
+        <h2 id="line-h">Journey</h2>
+        <p class="hint">Knots in the line. Placeholder milestones.</p>
+        <ol>
+          {milestones.map((m) => (
+            <li><span class="year">{m.year}</span><div><h3>{m.title}</h3><p>{m.note}</p></div></li>
+          ))}
+        </ol>
+      </section>
+    </div>
+
+    <section class="contact" id="contact" data-light="0" aria-labelledby="contact-h">
+      <Image src={mark} alt="The plumb bob at rest, its point just above a brass mark set in a stone floor." widths={w} sizes="(max-width: 760px) 170svh, 100vw" loading="lazy" />
+      <div class="cap">
+        <h2 id="contact-h">Write to me</h2>
+        <p><a href={`mailto:${person.email}`}>{person.email}</a><br /><span class="hint">Placeholder address</span></p>
+        <p><a href={person.github}>{person.githubLabel}</a></p>
+      </div>
+    </section>
+  </main>
+</Base>
+
+<script>
+  // One lamp for the whole page: each section states how much of it falls on the wall.
+  const lamp = document.querySelector<HTMLElement>('.wall')!;
+  const parts = [...document.querySelectorAll<HTMLElement>('[data-light]')];
+  const read = () => {
+    const mid = innerHeight * 0.55;
+    const here = parts.find((s) => { const r = s.getBoundingClientRect(); return r.top <= mid && r.bottom > mid; });
+    if (here) lamp.style.opacity = here.dataset.light!;
+  };
+  addEventListener('scroll', () => requestAnimationFrame(read), { passive: true });
+  read();
+</script>
+
+<style>
+  :global(:root) { --axis: 58vw; }
+  :global(body) { --bg: #0b0a09; --ink: #ece7de; --mute: #aaa297; --brass: #bd9148; --pad: clamp(1.25rem, 3.4vw, 3.6rem); --gap: clamp(1.25rem, 3vw, 3.2rem);
+    background: var(--bg); color: var(--ink); font: 400 clamp(1rem, .3vw + .9rem, 1.1875rem)/1.55 'Hanken Grotesk Variable', 'Helvetica Neue', Arial, sans-serif; }
+  h1, h2, h3, .lead, .year { font-family: 'Bodoni Moda Variable', Didot, 'Times New Roman', serif; font-weight: 400; letter-spacing: -.02em; line-height: 1.02;
+    font-optical-sizing: none; font-variation-settings: 'opsz' 26; }
+  .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .hint { color: var(--mute); }
+  .fields .hint { color: #c9c2b6; }
+
+  .wall { position: fixed; inset: 0; z-index: -1; transition: opacity 1.4s ease; overflow: hidden; }
+  .wall img { width: 100%; height: 100%; object-fit: cover; object-position: 58% 40%; }
+  .top { position: absolute; inset: 0 0 auto; z-index: 5; display: flex; justify-content: space-between; padding: 1.5rem var(--pad) 3rem; font-weight: 500; background: linear-gradient(rgb(11 10 9 / .6), transparent); }
+  .top a { text-decoration: none; padding: .3rem 0; border-bottom: 1px solid transparent; }
+  .top a:hover { border-color: currentColor; }
+  .top > a { visibility: hidden; }
+  .top nav { display: flex; gap: clamp(1rem, 2.2vw, 2.2rem); }
+
+  /* Hero: the name parts to let the line through */
+  .hero { --bob: min(100svh, 74vw); position: relative; height: 100svh; min-height: 34rem; overflow-x: clip; }
+  .plumb { position: absolute; left: var(--axis); top: 0; width: 0; height: 100%; transform-origin: 50% -30svh; animation: settle 5.2s cubic-bezier(.36, 0, .64, 1) both; z-index: 2; }
+  .plumb.behind { z-index: 0; }
+  .plumb:not(.behind)::before { content: ''; position: absolute; left: calc(var(--bob) * -.0023); top: 0; width: calc(var(--bob) * .0046); height: calc(94svh - var(--bob) * .825); background: linear-gradient(90deg, #d3bfa6, #a38d75); }
+  .plumb img { position: absolute; height: var(--bob); width: auto; max-width: none; left: calc(var(--bob) * -.25); top: calc(94svh - var(--bob) * .832); }
+  .plumb .shade { filter: brightness(0) blur(14px); opacity: .5; transform: translate(8vw, 3svh); }
+  @keyframes settle {
+    0% { transform: rotate(2.6deg); } 22% { transform: rotate(-1.7deg); } 44% { transform: rotate(1deg); }
+    64% { transform: rotate(-.5deg); } 82% { transform: rotate(.2deg); } 100% { transform: rotate(0); }
+  }
+  h1 { position: absolute; inset: 0; font-size: clamp(3rem, 10vw, 12rem); letter-spacing: -.035em; line-height: 1; z-index: 1; font-variation-settings: 'opsz' 44; }
+  h1 span { position: absolute; }
+  h1 span:first-child { right: calc(100vw - var(--axis) + 10.5vw); top: 31svh; }
+  h1 span:last-child { left: calc(var(--axis) + 9vw); top: calc(31svh + 1.02em); }
+
+  /* The line continues as the page's axis */
+  .body { position: relative; }
+  .body::before { content: ''; position: absolute; left: calc(var(--axis) - .5px); top: -6svh; bottom: 0; width: 1px; background: #7d6335; }
+  .body > section { position: relative; }
+  .body > section > h2 { font-size: clamp(2.6rem, 5.6vw, 6rem); margin-left: calc(var(--axis) + var(--gap)); }
+  .body > section > .hint { width: 24rem; max-width: calc(100vw - var(--axis) - var(--gap) - var(--pad)); margin: 1.1rem 0 0 calc(var(--axis) + var(--gap)); }
+
+  .intro { padding: clamp(7rem, 24svh, 14rem) 0 clamp(7rem, 26svh, 15rem); }
+  .lead { width: calc(var(--axis) - var(--pad) - var(--gap)); margin-left: var(--pad); font-size: clamp(1.8rem, 3.35vw, 3.7rem); line-height: 1.17; letter-spacing: -.012em; }
+  .more { width: min(23rem, 100vw - var(--axis) - var(--gap) - var(--pad)); margin: 2.4rem 0 0 calc(var(--axis) + var(--gap)); }
+
+  /* Work: image edges sit on the line */
+  .plate { position: relative; margin-top: clamp(3.5rem, 9vw, 9rem); }
+  .plate img { display: block; object-fit: cover; }
+  .plate h3 { font-size: clamp(2rem, 3.7vw, 4rem); margin-bottom: 1.4rem; line-height: 1.04; }
+  .plate .cap p + p { margin-top: .9rem; color: var(--mute); }
+  .left img { width: var(--axis); height: auto; aspect-ratio: 5 / 4; }
+  .left .cap { position: absolute; left: calc(var(--axis) + var(--gap)); right: var(--pad); bottom: 0; max-width: 25rem; }
+  .wide img { width: 100vw; height: auto; aspect-ratio: 2 / 1; object-position: 50% 60%; }
+  .wide .cap { display: grid; grid-template-columns: calc(var(--axis) - var(--pad) - var(--gap)) 1fr; column-gap: calc(var(--gap) * 2); padding: 1.8rem var(--pad) 0; }
+  .wide h3 { grid-row: 1 / 3; } .wide .cap p { max-width: 25rem; }
+  .right { padding-bottom: 1px; }
+  .right img { width: calc(100vw - var(--axis)); margin-left: var(--axis); height: auto; aspect-ratio: 1; object-position: 32% 50%; }
+  .right .cap { position: absolute; left: var(--pad); top: 0; width: calc(var(--axis) - var(--pad) - var(--gap)); }
+  .right h3 { font-size: clamp(2.4rem, 6.6vw, 7.2rem); line-height: .98; } .right .cap p { max-width: 25rem; }
+
+  /* Fields: horizontal position is the information */
+  .fields { padding-top: clamp(8rem, 28svh, 16rem); }
+  .fields ul { margin-top: clamp(3rem, 6vw, 6rem); }
+  .fields li { position: relative; display: grid; align-items: end; height: clamp(6.6rem, 9.6vw, 10.5rem); }
+  .fields h3 { position: absolute; bottom: 0; font-size: clamp(2.2rem, 5.6vw, 6.2rem); white-space: nowrap; padding-bottom: .12em; }
+  .fields li.head { --reach: calc(var(--lean) * -23vw); }
+  .fields li.hand { --reach: calc(var(--lean) * 17vw); }
+  .fields li::after { content: ''; position: absolute; bottom: 0; height: 1px; background: var(--brass); }
+  .head::after { right: calc(100vw - var(--axis)); width: calc(var(--reach) + 1.5vw); }
+  .hand::after { left: var(--axis); width: calc(var(--reach) + 1.5vw); }
+  .head h3 { right: calc(100vw - var(--axis) + var(--reach) + 1.5vw); transform: translateX(0); }
+  .hand h3 { left: calc(var(--axis) + var(--reach) + 1.5vw); }
+  .fields li p { position: absolute; bottom: .1rem; width: 19rem; max-width: calc(100vw - var(--axis) - var(--gap) - var(--pad)); line-height: 1.4; color: #c9c2b6; }
+  .head p { left: calc(var(--axis) + var(--gap)); }
+  .hand p { right: calc(100vw - var(--axis) + var(--gap)); text-align: right; }
+
+  /* Journey: knots */
+  .line { padding: clamp(8rem, 28svh, 16rem) 0 clamp(6rem, 18svh, 11rem); }
+  .line ol { margin-top: clamp(3rem, 6vw, 6rem); }
+  .line li { position: relative; display: grid; grid-template-columns: calc(var(--axis) - var(--gap)) minmax(0, 25rem); column-gap: calc(var(--gap) * 2); align-items: baseline; padding-bottom: clamp(2.6rem, 5vw, 5rem); }
+  .line li::before { content: ''; position: absolute; left: calc(var(--axis) - 3.5px); top: clamp(1.4rem, 2.7vw, 3rem); width: 7px; height: 11px; border-radius: 50%; background: var(--brass); }
+  .year { text-align: right; font-size: clamp(2.4rem, 5.6vw, 6.2rem); line-height: 1; }
+  .line h3 { font-size: clamp(1.45rem, 2vw, 2.1rem); margin-bottom: .5rem; }
+  .line li p { color: #c9c2b6; }
+  .line li:last-child .year { color: var(--brass); }
+
+  /* Contact: image scaled to width, so the bob stays on the axis */
+  .contact { position: relative; background: var(--bg); overflow: hidden; }
+  .contact img { width: 100vw; height: auto; }
+  .contact .cap { position: absolute; left: var(--pad); top: 14%; display: grid; gap: 1.1rem; }
+  .contact h2 { font-size: clamp(2.8rem, 7.4vw, 8.4rem); margin-bottom: 1rem; }
+  .contact a { font-size: clamp(1.1rem, 1.5vw, 1.45rem); text-decoration-color: var(--brass); text-decoration-thickness: 1px; text-underline-offset: .3em; }
+
+  @media (max-width: 760px) {
+    :global(:root) { --axis: 84vw; }
+    .top nav { width: 100%; justify-content: space-between; } .top > a { display: none; }
+    .hero { --bob: 78svh; }
+    .plumb .shade { transform: translate(-6vw, 3svh); }
+    h1 { font-size: 19.5vw; } h1 span:first-child, h1 span:last-child { left: var(--pad); right: auto; }
+    h1 span:first-child { top: auto; bottom: calc(9svh + .98em); } h1 span:last-child { top: auto; bottom: 9svh; }
+    h1 { z-index: 3; }
+    .body > section > h2, .body > section > .hint, .more { margin-left: var(--pad); width: auto; max-width: calc(var(--axis) - var(--pad) - 1.25rem); }
+    .lead { width: calc(var(--axis) - var(--pad) - 1.25rem); }
+    .plate img { width: 100vw !important; margin: 0 !important; aspect-ratio: 5 / 4 !important; }
+    .plate .cap { position: static !important; display: block !important; width: auto !important; max-width: none; padding: 1.5rem calc(100vw - var(--axis) + 1.25rem) 0 var(--pad) !important; }
+    .plate h3, .right h3 { font-size: 2.1rem; }
+    .fields li { height: auto; padding-bottom: 2rem; display: block; }
+    .fields h3, .fields li p { position: static; } .fields h3 { font-size: 12vw; padding-bottom: .15em; }
+    .fields li p { max-width: calc(var(--axis) - var(--pad) - 1.25rem); margin-left: var(--pad); text-align: left; padding-top: .6rem; width: auto; }
+    .fields li h3 { margin-left: calc(var(--pad) + (var(--lean) + 1) * 8vw); }
+    .fields li::after { display: none; }
+    .line li { display: block; padding-left: var(--pad); padding-right: calc(100vw - var(--axis) + 1.25rem); } .year { text-align: left; } .line h3 { margin-top: .4rem; }
+    .contact { height: 100svh; } .contact img { height: 100%; width: auto; aspect-ratio: 2200 / 1200; margin-left: calc(var(--axis) - 100svh * 1.0567); }
+    .contact .cap { top: auto; bottom: 5.5rem; } .contact::after { content: ''; position: absolute; inset: 45% 0 0; background: linear-gradient(transparent, var(--bg) 75%); } .contact .cap { z-index: 1; }
+  }
+</style>
